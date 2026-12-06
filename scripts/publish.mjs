@@ -8,6 +8,8 @@ const packagePath = resolve(root, 'package.json')
 const originalPackage = readFileSync(packagePath, 'utf8')
 const names = process.argv.slice(2)
 const token = process.env.NPM_TOKEN
+const npmCliPath = process.env.npm_execpath
+const useNpmCli = Boolean(npmCliPath && npmCliPath.endsWith('.js'))
 
 if (!names.length) {
   console.error('用法：NPM_TOKEN=xxx node scripts/publish.mjs <包名...>')
@@ -28,9 +30,13 @@ try {
     writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8')
 
     console.log(`正在发布 ${name}@${pkg.version} ...`)
+    const npmCommand = useNpmCli
+      ? process.execPath
+      : (process.platform === 'win32' ? 'npm.cmd' : 'npm')
     const result = spawnSync(
-      'npm',
+      npmCommand,
       [
+        ...(useNpmCli ? [npmCliPath] : []),
         'publish',
         '--access',
         'public',
@@ -38,8 +44,19 @@ try {
         'https://registry.npmjs.org',
         `--//registry.npmjs.org/:_authToken=${token}`,
       ],
-      { cwd: root, stdio: 'inherit' },
+      {
+        cwd: root,
+        stdio: 'inherit',
+        // 通过 npm run 调用时使用 npm-cli.js，无需 shell；直接运行脚本时兼容 Windows。
+        shell: !useNpmCli && process.platform === 'win32',
+      },
     )
+
+    if (result.error) {
+      console.error(`发布 ${name} 失败：${result.error.message}`)
+      exitCode = 1
+      break
+    }
 
     if (result.status !== 0) {
       exitCode = result.status ?? 1
