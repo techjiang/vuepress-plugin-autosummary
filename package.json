@@ -1,0 +1,70 @@
+{
+  "name": "plugin-autosummary",
+  "version": "1.0.0",
+  "description": "VuePress 2 构建期自动生成文章摘要、结构化导读与 SEO description 的插件",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run.mjs",
+    "verify": "npm run typecheck && npm run build && npm test",
+    "release:npm": "node scripts/publish.mjs autosummary plugin-autosummary"
+  },
+  "keywords": [
+    "vuepress",
+    "vuepress2",
+    "vuepress-plugin",
+    "plugin",
+    "summary",
+    "extractive-summary",
+    "seo",
+    "description",
+    "og-description",
+    "reading-guide"
+  ],
+  "homepage": "https://github.com/techjiang/vuepress-plugin-autosummary#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/techjiang/vuepress-plugin-autosummary.git"
+  },
+  "bugs": {
+    "url": "https://github.com/techjiang/vuepress-plugin-autosummary/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "科技酱",
+    "email": "official@tech.asoe.cn",
+    "url": "https://github.com/techjiang/"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "vuepress": ">=2.0.0-rc.0 <3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "vuepress": "^2.0.0-rc.33"
+  }
+}
